@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Profile - Diet Plan Manager</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="dashboard-nav">
+        <div class="nav-brand">
+            <i class="fas fa-utensils"></i> Diet Manager
+        </div>
+        <div class="nav-links">
+            <a href="/dashboard" class="nav-link">
+                <i class="fas fa-tachometer-alt"></i> Dashboard
+            </a>
+            <a href="/profile" class="nav-link active">
+                <i class="fas fa-user"></i> Profile
+            </a>
+            <a href="/dietplans" class="nav-link">
+                <i class="fas fa-clipboard-list"></i> Diet Plans
+            </a>
+            <a href="/meals" class="nav-link">
+                <i class="fas fa-apple-alt"></i> Meals
+            </a>
+            <a href="/logout" class="nav-link logout">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </div>
+    </nav>
+
+    <main class="dashboard-main">
+        <div class="profile-container">
+            <div class="profile-header">
+                <h1><i class="fas fa-user-circle"></i> My Profile</h1>
+                <p>Manage your personal information</p>
+            </div>
+            
+            <div th:if="${param.updated}" class="alert alert-success">
+                <i class="fas fa-check-circle"></i>
+                Profile updated successfully!
+            </div>
+
+            <!-- View Mode -->
+            <div id="viewMode">
+                <div class="profile-info">
+                    <div class="info-item">
+                        <span class="info-label">
+                            <i class="fas fa-user"></i> Full Name
+                        </span>
+                        <span class="info-value" th:text="${user.name}">John Doe</span>
+                    </div>
+
+                    <div class="info-item">
+                        <span class="info-label">
+                            <i class="fas fa-envelope"></i> Email
+                        </span>
+                        <span class="info-value" th:text="${user.email}">john@example.com</span>
+                    </div>
+
+                    <div class="info-item">
+                        <span class="info-label">
+                            <i class="fas fa-weight"></i> Weight
+                        </span>
+                        <span class="info-value" th:text="${user.weight != null ? user.weight + ' kg' : 'Not set'}">70 kg</span>
+                    </div>
+
+                    <div class="info-item">
+                        <span class="info-label">
+                            <i class="fas fa-ruler-vertical"></i> Height
+                        </span>
+                        <span class="info-value" th:text="${user.height != null ? user.height + ' m' : 'Not set'}">1.75 m</span>
+                    </div>
+
+                    <div class="info-item">
+                        <span class="info-label">
+                            <i class="fas fa-calculator"></i> BMI
+                        </span>
+                        <span class="info-value" th:text="${user.height != null and user.weight != null ? #numbers.formatDecimal(user.calculateBMI(), 1, 1) + ' (' + user.getBMICategory() + ')' : 'Set height to calculate'}">22.5 (Normal)</span>
+                    </div>
+
+                    <div class="info-item">
+                        <span class="info-label">
+                            <i class="fas fa-user-tag"></i> Role
+                        </span>
+                        <span class="info-value" th:text="${user.role}">USER</span>
+                    </div>
+                </div>
+
+                <div class="action-buttons" style="margin-top: 30px; justify-content: center; gap: 15px;">
+                    <button onclick="toggleEditMode()" class="action-btn">
+                        <i class="fas fa-edit"></i>
+                        <span>Edit Profile</span>
+                    </button>
+                    <a href="/dashboard" class="action-btn">
+                        <i class="fas fa-arrow-left"></i>
+                        <span>Back to Dashboard</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Edit Mode -->
+            <div id="editMode" style="display: none;">
+                <form th:action="@{/profile/update}" method="post" class="auth-form">
+                    <div class="form-group">
+                        <label><i class="fas fa-user"></i> Full Name</label>
+                        <input type="text" name="name" th:value="${user.name}" required placeholder="Enter your full name">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label><i class="fas fa-envelope"></i> Email</label>
+                        <input type="email" th:value="${user.email}" readonly class="readonly-field" 
+                               title="Email cannot be changed">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label><i class="fas fa-weight"></i> Weight (kg)</label>
+                        <input type="number" name="weight" th:value="${user.weight}" step="0.1" min="1" 
+                               placeholder="Enter your weight">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label><i class="fas fa-ruler-vertical"></i> Height (m)</label>
+                        <input type="number" name="height" th:value="${user.height}" step="0.01" min="0.5" max="3" 
+                               placeholder="Enter your height">
+                    </div>
+                    
+                    <div class="action-buttons" style="gap: 15px;">
+                        <button type="submit" class="auth-btn" style="width: auto; padding: 12px 30px;">
+                            <i class="fas fa-save"></i> Save Changes
+                        </button>
+                        
+                        <button type="button" onclick="toggleEditMode()" class="action-btn" style="background: #6c757d; color: white; border: none; padding: 12px 30px; border-radius: 8px;">
+                            <i class="fas fa-times"></i> Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function toggleEditMode() {
+            const viewMode = document.getElementById('viewMode');
+            const editMode = document.getElementById('editMode');
+            
+            if (viewMode.style.display === 'none') {
+                viewMode.style.display = 'block';
+                editMode.style.display = 'none';
+            } else {
+                viewMode.style.display = 'none';
+                editMode.style.display = 'block';
+            }
+        }
+    </script>
+</body>
+</html>

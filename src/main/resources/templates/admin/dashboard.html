@@ -1,0 +1,14 @@
+<div class="admin-dashboard">
+    <h1>Admin Dashboard</h1>
+    <div class="stats-grid">
+        <div>Total Users: <span th:text="${totalUsers}"></span></div>
+        <div>Total Diet Plans: <span th:text="${totalDietPlans}"></span></div>
+        <div>Total Meals: <span th:text="${totalMeals}"></span></div>
+    </div>
+
+    <h2>Recent Users</h2>
+    <ul>
+        <li th:each="u : ${recentUsers}" th:text="${u.name} + ' (' + u.email + ')'"></li>
+    </ul>
+</div>
+

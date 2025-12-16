@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Diet Plans - Diet Plan Manager</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="dashboard-nav">
+        <div class="nav-brand">
+            <i class="fas fa-utensils"></i> Diet Manager
+        </div>
+        <div class="nav-links">
+            <a href="/dashboard" class="nav-link">
+                <i class="fas fa-tachometer-alt"></i> Dashboard
+            </a>
+            <a href="/profile" class="nav-link">
+                <i class="fas fa-user"></i> Profile
+            </a>
+            <a href="/dietplans" class="nav-link active">
+                <i class="fas fa-clipboard-list"></i> Diet Plans
+            </a>
+            <a href="/meals" class="nav-link">
+                <i class="fas fa-apple-alt"></i> Meals
+            </a>
+            <a href="/logout" class="nav-link logout">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </div>
+    </nav>
+
+    <main class="dashboard-main">
+        <div class="dashboard-header">
+            <h1><i class="fas fa-clipboard-list"></i> Diet Plans</h1>
+            <p class="dashboard-subtitle">Create and manage your nutrition plans</p>
+        </div>
+
+        <!-- Add New Diet Plan Form -->
+        <div class="profile-container" style="margin-bottom: 30px;">
+            <div class="profile-header">
+                <h2><i class="fas fa-plus"></i> Create New Diet Plan</h2>
+            </div>
+            
+            <form th:action="@{/dietplans}" method="post" th:object="${newDietPlan}">
+                <div class="form-group">
+                    <label><i class="fas fa-tag"></i> Plan Name</label>
+                    <input type="text" th:field="*{planName}" required placeholder="e.g., My Weight Loss Plan">
+                </div>
+                
+                <div class="form-group">
+                    <label><i class="fas fa-bullseye"></i> Goal</label>
+                    <select th:field="*{goal}" required>
+                        <option value="">Select Goal</option>
+                        <option value="Weight Loss">Weight Loss</option>
+                        <option value="Weight Gain">Weight Gain</option>
+                        <option value="Muscle Building">Muscle Building</option>
+                        <option value="Maintenance">Maintenance</option>
+                        <option value="General Health">General Health</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label><i class="fas fa-fire"></i> Target Calories</label>
+                    <input type="number" th:field="*{targetCalories}" min="1000" max="5000" required placeholder="e.g., 1800">
+                </div>
+                
+                <button type="submit" class="auth-btn">
+                    <i class="fas fa-plus"></i> Create Plan
+                </button>
+            </form>
+        </div>
+
+        <!-- Diet Plans List -->
+        <div class="profile-container">
+            <div class="profile-header">
+                <h2><i class="fas fa-list"></i> Your Diet Plans</h2>
+            </div>
+            
+            <div th:if="${#lists.isEmpty(dietPlans)}" class="alert alert-info">
+                <i class="fas fa-info-circle"></i>
+                No diet plans created yet. Create your first plan above!
+            </div>
+            
+            <div th:if="${!#lists.isEmpty(dietPlans)}">
+                <table>
+                    <thead>
+                        <tr>
+                            <th><i class="fas fa-tag"></i> Plan Name</th>
+                            <th><i class="fas fa-bullseye"></i> Goal</th>
+                            <th><i class="fas fa-fire"></i> Target Calories</th>
+                            <th><i class="fas fa-cogs"></i> Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="plan : ${dietPlans}">
+                            <td th:text="${plan.planName}">My Plan</td>
+                            <td th:text="${plan.goal}">Weight Loss</td>
+                            <td th:text="${plan.targetCalories}">1800</td>
+                            <td>
+                                <a th:href="@{/dietplans/delete/{id}(id=${plan.id})}" 
+                                   class="btn-small btn-danger"
+                                   onclick="return confirm('Delete this diet plan?')">
+                                    <i class="fas fa-trash"></i> Delete
+                                </a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="dashboard-grid" style="margin-top: 30px;">
+            <div class="dashboard-card">
+                <div class="card-icon">
+                    <i class="fas fa-clipboard-list"></i>
+                </div>
+                <div class="card-content">
+                    <h3>Active Plans</h3>
+                    <p class="card-value" th:text="${#lists.size(dietPlans)}">0</p>
+                </div>
+            </div>
+            
+            <div class="dashboard-card">
+                <div class="card-icon">
+                    <i class="fas fa-target"></i>
+                </div>
+                <div class="card-content">
+                    <h3>Average Target</h3>
+                    <p class="card-value">2000</p>
+                </div>
+            </div>
+            
+            <div class="dashboard-card">
+                <div class="card-icon">
+                    <i class="fas fa-trophy"></i>
+                </div>
+                <div class="card-content">
+                    <h3>Success Rate</h3>
+                    <p class="card-value">85%</p>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+</html>
